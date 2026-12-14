@@ -2,8 +2,8 @@ import { buildSiteSeo } from './site-seo.mjs';
 import { localizeSite } from './localize-site.mjs';
 import { mkdir, rm, cp, writeFile, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-const url = 'https://cdn.jsdelivr.net/npm/@geekgravity/gravscope@0.2.2/dist/gravscope.modern.iife.js';
-const expected = "d581b8405b66a4d7da3ddb23df2cd17d57db6092ef67ade59b527e119d6f37ec";
+const url = 'https://cdn.jsdelivr.net/npm/@geekgravity/gravscope@0.2.3/dist/gravscope.modern.iife.js';
+const expected = "2dc9ba74f6774c1f26d494135026a4023229b43f7d407a4d8da3d64c046df43c";
 const response = await fetch(url);
 if (!response.ok) throw new Error(`Published bundle download failed: ${response.status}`);
 const bytes = Buffer.from(await response.arrayBuffer());
@@ -29,4 +29,4 @@ for (const file of ['index.html', 'index-en.html']) {
   await writeFile(`site-dist/${file}`, page);
 }
 await writeFile('site-dist/.nojekyll', '');
-console.log('Site built with checksum-verified npm 0.2.2 bundle.');
+console.log('Site built with checksum-verified npm 0.2.3 bundle.');

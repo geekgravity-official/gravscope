@@ -89,11 +89,12 @@ export const STYLE = `
   box-shadow: var(--shadow);
   border-top: 1px solid var(--line);
   transform: translateY(105%);
-  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  visibility: hidden;
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.28s;
   pointer-events: none;
   overflow: hidden;
 }
-.gc-panel.open { transform: translateY(0); pointer-events: auto; }
+.gc-panel.open { transform: translateY(0); visibility: visible; transition-delay: 0s; pointer-events: auto; }
 .gc-handle {
   position: relative;
   width: 80px;

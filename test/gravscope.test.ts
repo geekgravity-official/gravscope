@@ -128,7 +128,7 @@ describe('GravScope', () => {
     expect(document.querySelector('gravscope-root')).toBeNull();
   });
 
-  it('lifts the panel above the keyboard', () => {
+  it('lifts only an open panel above the keyboard', () => {
     const previous = window.visualViewport;
     const viewport = {
       height: window.innerHeight - 280,
@@ -138,10 +138,15 @@ describe('GravScope', () => {
     };
     Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
     const gc = new GravScope({ lang: 'en', theme: 'light', defaultPlugins: [] });
-    gc.show();
     const panel = shadow().querySelector('.gc-panel') as HTMLElement;
+    window.dispatchEvent(new Event('resize'));
+    expect(panel.style.bottom).toBe('');
+    gc.show();
     expect(panel.style.bottom).toBe('280px');
     expect(panel.style.maxHeight).toBe(`${Math.max(160, Math.round(viewport.height - 8))}px`);
+    gc.hide();
+    expect(panel.style.bottom).toBe('');
+    expect(panel.style.maxHeight).toBe('');
     gc.destroy();
     Object.defineProperty(window, 'visualViewport', { configurable: true, value: previous });
   });

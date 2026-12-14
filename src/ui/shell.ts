@@ -191,6 +191,7 @@ export class Shell {
     this.opened = false;
     window.clearTimeout(this.maskTimer);
     this.panel.classList.remove('open');
+    this.placeAboveKeyboard();
     this.mask.classList.remove('open', 'gc-ready');
     this.button.hidden = !this.entryButton;
     this.button.setAttribute('aria-expanded', 'false');
@@ -510,7 +511,7 @@ export class Shell {
     const raw = viewport ? keyboardOverlap(window.innerHeight, viewport.height, viewport.offsetTop) : 0;
     const inset = raw >= KEYBOARD_MIN ? raw : 0;
     this.keyboardInset = inset;
-    if (!inset || !viewport) {
+    if (!this.opened || !inset || !viewport) {
       if (this.panel.style.bottom) this.panel.style.bottom = '';
       if (this.panel.style.maxHeight) this.panel.style.maxHeight = '';
       if (this.panel.style.minHeight) this.panel.style.minHeight = '';

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3 — 2026-12-14
+
+- Keep the closed panel hidden when the mobile keyboard changes the viewport. Clear keyboard offsets on close.
+
 ## 0.2.2 — 2026-11-05
 
 - Reconcile resource states after missed image events, URL/srcset changes and element removal. Lazy images are marked unconfirmed; resources unresolved after 30 seconds show unknown rather than a fabricated failure. Late load/error/timing evidence can still update them.

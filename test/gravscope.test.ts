@@ -128,6 +128,57 @@ describe('GravScope', () => {
     expect(document.querySelector('gravscope-root')).toBeNull();
   });
 
+  it('keeps a never-opened panel out of layout through page focus and viewport changes', () => {
+    const viewport = Object.assign(new EventTarget(), { height: window.innerHeight, offsetTop: 0 });
+    vi.stubGlobal('visualViewport', viewport);
+    const input = document.createElement('input');
+    document.body.append(input);
+    try {
+      const gc = new GravScope();
+      const panel = shadow().querySelector('.gc-panel') as HTMLElement;
+      const checkClosed = () => {
+        expect(panel.hidden).toBe(true);
+        expect(getComputedStyle(panel).display).toBe('none');
+        expect(panel.style.bottom).toBe('');
+      };
+      checkClosed();
+      input.focus();
+      checkClosed();
+      viewport.height -= 300;
+      viewport.dispatchEvent(new Event('resize'));
+      checkClosed();
+      viewport.offsetTop = 40;
+      viewport.dispatchEvent(new Event('scroll'));
+      checkClosed();
+      gc.show();
+      expect(panel.hidden).toBe(false);
+      expect(panel.style.bottom).toBe('260px');
+    } finally {
+      GravScope.current?.destroy();
+      input.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('removes the closing panel from layout when a page input gains focus', () => {
+    const gc = new GravScope({ defaultPlugins: [] });
+    const panel = shadow().querySelector('.gc-panel') as HTMLElement;
+    const input = document.createElement('input');
+    document.body.append(input);
+    try {
+      expect(panel.hidden).toBe(true);
+      gc.show();
+      gc.hide();
+      input.focus();
+      expect(panel.hidden).toBe(true);
+      gc.show();
+      expect(panel.hidden).toBe(false);
+    } finally {
+      input.remove();
+      gc.destroy();
+    }
+  });
+
   it('lifts only an open panel above the keyboard', () => {
     const previous = window.visualViewport;
     const viewport = {
@@ -145,6 +196,7 @@ describe('GravScope', () => {
     expect(panel.style.bottom).toBe('280px');
     expect(panel.style.maxHeight).toBe(`${Math.max(160, Math.round(viewport.height - 8))}px`);
     gc.hide();
+    expect(panel.hidden).toBe(true);
     expect(panel.style.bottom).toBe('');
     expect(panel.style.maxHeight).toBe('');
     gc.destroy();

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4 — 2026-12-16
+
+- Keep the panel out of layout until first opened. Finish hiding it immediately when page focus or keyboard changes interrupt closing.
+
 ## 0.2.3 — 2026-12-14
 
 - Keep the closed panel hidden when the mobile keyboard changes the viewport. Clear keyboard offsets on close.

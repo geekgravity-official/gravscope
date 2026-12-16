@@ -56,6 +56,7 @@ export class Shell {
   private entryLockUntil = 0;
   private dockedBounds = '';
   private maskTimer = 0;
+  private closeTimer = 0;
   private readyListener: (() => void) | null = null;
   private readonly options: ShellOptions;
   private entryButton: boolean;
@@ -89,6 +90,7 @@ export class Shell {
     this.app = el('div', { class: 'gc-app' });
     this.mask = el('div', { class: 'gc-mask' });
     this.panel = el('section', { class: 'gc-panel', role: 'dialog', 'aria-label': 'GravScope' });
+    this.panel.hidden = true;
     const handle = el('div', { class: 'gc-handle', 'aria-hidden': 'true' });
     const tabs = el('header', { class: 'gc-tabs' });
     this.tabList = el('div', { class: 'gc-tablist', role: 'tablist' });
@@ -147,6 +149,7 @@ export class Shell {
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    window.clearTimeout(this.closeTimer);
     if (this.readyListener) document.removeEventListener('DOMContentLoaded', this.readyListener);
     for (const plugin of this.plugins.values()) {
       try {
@@ -168,6 +171,12 @@ export class Shell {
   }
 
   show(): void {
+    window.clearTimeout(this.closeTimer);
+    if (this.panel.hidden) {
+      this.panel.hidden = false;
+      // Establish the starting transform before opening from display:none.
+      void this.panel.offsetHeight;
+    }
     this.opened = true;
     this.panel.classList.add('open');
     if (!this.passthrough) this.mask.classList.add('open');
@@ -191,6 +200,12 @@ export class Shell {
     this.opened = false;
     window.clearTimeout(this.maskTimer);
     this.panel.classList.remove('open');
+    window.clearTimeout(this.closeTimer);
+    if (this.keyboardInset || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      this.finishClose();
+    } else if (!this.panel.hidden) {
+      this.closeTimer = window.setTimeout(this.finishClose, 320);
+    }
     this.placeAboveKeyboard();
     this.mask.classList.remove('open', 'gc-ready');
     this.button.hidden = !this.entryButton;
@@ -471,7 +486,15 @@ export class Shell {
     });
   }
 
+  private finishClose = (): void => {
+    if (!this.opened && !this.panel.hidden) this.panel.hidden = true;
+  };
+
   private bindKeyboard(): void {
+    this.listen(document, 'focusin', this.finishClose);
+    this.listen(this.panel, 'transitionend', (event) => {
+      if (event.target === this.panel && (event as TransitionEvent).propertyName === 'transform') this.finishClose();
+    });
     const viewport = window.visualViewport;
     if (viewport) {
       this.listen(viewport, 'resize', this.placeAboveKeyboard);
@@ -511,6 +534,7 @@ export class Shell {
     const raw = viewport ? keyboardOverlap(window.innerHeight, viewport.height, viewport.offsetTop) : 0;
     const inset = raw >= KEYBOARD_MIN ? raw : 0;
     this.keyboardInset = inset;
+    if (inset && !this.opened) this.finishClose();
     if (!this.opened || !inset || !viewport) {
       if (this.panel.style.bottom) this.panel.style.bottom = '';
       if (this.panel.style.maxHeight) this.panel.style.maxHeight = '';

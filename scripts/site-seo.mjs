@@ -4,8 +4,8 @@ import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
 export async function buildSiteSeo(directory) {
   const base = 'https://geekgravity-official.github.io/gravscope/';
   const locales = [
-    { file: 'index.html', path: '', lang: 'zh-CN', locale: 'zh_CN', other: 'en_US', title: 'GravScope — 开源移动网页调试工具 | 日志、网络与错误诊断', image: 'website-0.2.1.jpg' },
-    { file: 'index-en.html', path: 'index-en.html', lang: 'en', locale: 'en_US', other: 'zh_CN', title: 'GravScope — Open-source Mobile Web Debugging Tool', image: 'website-en-0.2.2.jpg' },
+    { file: 'index.html', path: '', lang: 'zh-CN', locale: 'zh_CN', other: 'en_US', title: 'GravScope — 开源移动网页调试工具 | 日志、网络与错误诊断', image: 'social-zh.jpg' },
+    { file: 'index-en.html', path: 'index-en.html', lang: 'en', locale: 'en_US', other: 'zh_CN', title: 'GravScope — Open-source Mobile Web Debugging Tool', image: 'social-en.jpg' },
   ];
   await mkdir(`${directory}/social`, { recursive: true });
   for (const locale of locales) {
@@ -19,7 +19,7 @@ export async function buildSiteSeo(directory) {
         const node = document.createElement('meta'); node.setAttribute(property ? 'property' : 'name', key); node.content = content; document.head.append(node);
       };
       meta('robots', 'index,follow,max-image-preview:large');
-      for (const [key, value] of Object.entries({ type: 'website', site_name: 'GravScope', title: locale.title, description, url: base + locale.path, locale: locale.locale, 'locale:alternate': locale.other, image: base + 'social/' + locale.image, 'image:alt': 'GravScope mobile web debugging website' })) meta('og:' + key, value, true);
+      for (const [key, value] of Object.entries({ type: 'website', site_name: 'GravScope', title: locale.title, description, url: base + locale.path, locale: locale.locale, 'locale:alternate': locale.other, image: base + 'social/' + locale.image, 'image:width': '1280', 'image:height': '640', 'image:alt': locale.lang === 'en' ? 'GravScope mobile debug console with a sample error' : 'GravScope 移动调试面板与示例错误' })) meta('og:' + key, value, true);
       meta('twitter:card', 'summary_large_image'); meta('twitter:title', locale.title); meta('twitter:description', description); meta('twitter:image', base + 'social/' + locale.image);
       const alternate = document.createElement('link'); alternate.rel = 'alternate'; alternate.hreflang = 'x-default'; alternate.href = base; document.head.append(alternate);
       const sitemap = document.createElement('link'); sitemap.rel = 'sitemap'; sitemap.type = 'application/xml'; sitemap.href = base + 'sitemap.xml'; document.head.append(sitemap);

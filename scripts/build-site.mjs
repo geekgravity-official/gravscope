@@ -2,11 +2,15 @@ import { buildSiteSeo } from './site-seo.mjs';
 import { localizeSite } from './localize-site.mjs';
 import { mkdir, rm, cp, writeFile, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-const url = 'https://cdn.jsdelivr.net/npm/@geekgravity/gravscope@0.2.4/dist/gravscope.modern.iife.js';
-const expected = "312c5b3bb45aabd4d8c46684dc102da2b87d9e221833c21d63fc25b59e3c72a1";
-const response = await fetch(url);
-if (!response.ok) throw new Error(`Published bundle download failed: ${response.status}`);
-const bytes = Buffer.from(await response.arrayBuffer());
+const url = 'https://cdn.jsdelivr.net/npm/@geekgravity/gravscope@0.2.5/dist/gravscope.modern.iife.js';
+const expected = "aecd7fc29dffb181b5005da97506376d6ab53ec503602fe43a676b6dd08d4b5e";
+const local = process.argv.includes('--local-bundle');
+async function publishedBundle() {
+  const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
+  if (!response.ok) throw new Error(`Published bundle download failed: ${response.status}`);
+  return Buffer.from(await response.arrayBuffer());
+}
+const bytes = local ? await readFile('dist/gravscope.modern.iife.js') : await publishedBundle();
 if (createHash('sha256').update(bytes).digest('hex') !== expected) throw new Error('Published bundle checksum mismatch');
 await rm('site-dist', { recursive: true, force: true });
 await cp('site', 'site-dist', { recursive: true });
@@ -29,4 +33,4 @@ for (const file of ['index.html', 'index-en.html']) {
   await writeFile(`site-dist/${file}`, page);
 }
 await writeFile('site-dist/.nojekyll', '');
-console.log('Site built with checksum-verified npm 0.2.4 bundle.');
+console.log('Site built with verified bundle:', local ? 'local candidate' : url);

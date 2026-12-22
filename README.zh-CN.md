@@ -1,26 +1,67 @@
-<img src="public/brand/gravscope.svg" alt="GravScope" width="64" height="64" />
+<img src="https://raw.githubusercontent.com/geekgravity-official/gravscope/main/public/brand/gravscope.svg" alt="" width="56" height="56" />
 
 # GravScope
 
-[Website & Playground / 官网与在线体验](https://geekgravity-official.github.io/gravscope/)
+在手机网页和 WebView 里查看日志、请求和异常。把出错前后的记录导出为离线 HTML 或 JSON，交给同事排查。
 
-[English](README.md) · [贡献指南](CONTRIBUTING.md) · [更新日志](CHANGELOG.md)
+[![npm](https://img.shields.io/npm/v/%40geekgravity%2Fgravscope)](https://www.npmjs.com/package/@geekgravity/gravscope) [![npm downloads per month](https://img.shields.io/npm/dm/%40geekgravity%2Fgravscope)](https://www.npmjs.com/package/@geekgravity/gravscope) [![CI](https://github.com/geekgravity-official/gravscope/actions/workflows/ci.yml/badge.svg)](https://github.com/geekgravity-official/gravscope/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-轻量、可扩展的移动端前端调试面板。在手机网页里查看日志、网络请求、元素树和本地存储，也可以直接执行一段 JavaScript。
+**[在线体验](https://geekgravity-official.github.io/gravscope/#playground)** · [回放 JSON 报告](https://geekgravity-official.github.io/gravscope/#report-viewer) · [English](README.md) · [更新日志](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md)
 
-GravScope 是独立实现，解决和 [vConsole](https://github.com/Tencent/vConsole) 同类的问题。它不是 vConsole 的分支，接口看起来接近，但不能当作 vConsole 的替代包直接替换。
+> 预览版。仅在开发或受控测试环境启用。分享报告前检查敏感信息。
 
-## 界面预览
+## 安装
 
-v0.2.1 官网与实际日志面板截图。[打开在线实验台](https://geekgravity-official.github.io/gravscope/)。
+包名为 `@geekgravity/gravscope`。也可以运行 `npm run build` 和 `npm pack`，安装生成的 tgz 文件进行本地验证。
 
-![GravScope 官网首页，展示项目定位、接入入口与功能示意](https://raw.githubusercontent.com/geekgravity-official/gravscope/main/docs/images/website-0.2.1.jpg)
+```bash
+npm install @geekgravity/gravscope
+```
 
-移动端日志面板 · iPhone 16 / iOS 18.6 模拟器，运行于 GeekGravity 内（仅展示面板区域）
+```ts
+import GravScope from '@geekgravity/gravscope/modern';
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/geekgravity-official/gravscope/main/docs/images/console-ios-0.2.1.jpg" alt="GravScope 在 iPhone 16 模拟器 GeekGravity 内的移动端日志面板" width="360" />
-</p>
+const panel = new GravScope({ theme: 'auto' });
+console.log('Hello GravScope');
+panel.show();
+```
+
+面板会保持打开。调试结束或组件卸载时，再调用 `panel.destroy()` 清理面板和采集钩子。
+
+用 script 标签引入构建好的 `dist/gravscope.iife.js`：
+
+```html
+<script src="./dist/gravscope.iife.js"></script>
+<script>
+  var gc = new GravScope({ lang: 'zh' });
+</script>
+```
+
+全局名是 `GravScope`。自定义插件类在 `GravScope.Plugin`。
+
+只在开发或测试环境启用。命令行会执行任意脚本，不要把它默认打进面向用户的生产包。
+
+在 WebView 中加载本地 HTML 时，请在文档头部声明 `<meta charset="utf-8">`，并使用 UTF-8 保存页面和脚本。
+
+## 从请求查到异常
+
+在[在线实验台](https://geekgravity-official.github.io/gravscope/#playground)依次运行网络和日志示例，展开「更多 → 导出」，预览并保存 JSON。两组示例使用独立的模拟数据。
+
+<img src="https://raw.githubusercontent.com/geekgravity-official/gravscope/main/docs/images/demo-zh.gif" width="300" alt="手机宽度下查看网络请求、示例错误、导出预览并保存 JSON">
+
+[官网截图](https://raw.githubusercontent.com/geekgravity-official/gravscope/main/docs/images/website-zh-0.2.5.jpg) · [静态面板截图](https://raw.githubusercontent.com/geekgravity-official/gravscope/main/docs/images/console-zh-0.2.5.jpg) · [WebView 测试记录](docs/mobile-validation.md)
+
+截图和动图采自 0.2.5 本地构建，Chromium 151，面板视口为 393 × 852 CSS 像素。
+
+## 选哪个调试工具？
+
+| 使用场景 | 可以先试 |
+| --- | --- |
+| 同事无法复现手机上的问题，希望离线查看当时的日志和网络记录 | GravScope 的时间线、HTML 报告与 JSON 回放 |
+| 已有 vConsole 插件，想继续使用原来的接口 | [vConsole](https://github.com/Tencent/vConsole) 的面板与插件体系 |
+| 希望在手机上用类似桌面开发者工具的多个面板查看页面资源 | [Eruda](https://eruda.liriliri.io/) 的 Elements、Resources 和 Sources |
+
+GravScope 独立实现，迁移时需检查初始化、插件和导出接口。
 
 ## 功能
 
@@ -38,37 +79,6 @@ v0.2.1 官网与实际日志面板截图。[打开在线实验台](https://geekg
 - 浅色 / 深色 / 跟随系统
 - Shadow DOM 隔离页面样式
 - 无运行时依赖
-
-## 安装
-
-包名为 `@geekgravity/gravscope`。也可以运行 `npm run build` 和 `npm pack`，安装生成的 tgz 文件进行本地验证。
-
-```bash
-npm install @geekgravity/gravscope
-```
-
-```ts
-import GravScope from '@geekgravity/gravscope';
-
-const gc = new GravScope();
-console.log('Hello GravScope');
-
-// 调试结束后移除面板并恢复 console / fetch / XHR
-gc.destroy();
-```
-
-用 script 标签引入构建好的 `dist/gravscope.iife.js`：
-
-```html
-<script src="./dist/gravscope.iife.js"></script>
-<script>
-  var gc = new GravScope({ lang: 'zh' });
-</script>
-```
-
-全局名是 `GravScope`。自定义插件类在 `GravScope.Plugin`。
-
-只在开发或测试环境启用。命令行会执行任意脚本，不要把它默认打进面向用户的生产包。
 
 ## 采集边界与稳定性
 
@@ -526,11 +536,11 @@ ES5 包的语法是 `var` 和 `function`，并带上 `Promise`、`Map`、`Object
 jsDelivr (pinned version / 固定版本):
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@geekgravity/gravscope@0.2.4/dist/gravscope.modern.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@geekgravity/gravscope@0.2.5/dist/gravscope.modern.iife.js"></script>
 <script>const panel = new GravScope();</script>
 ```
 
-[UNPKG fallback / 备用地址](https://unpkg.com/@geekgravity/gravscope@0.2.4/dist/gravscope.modern.iife.js).
+[UNPKG fallback / 备用地址](https://unpkg.com/@geekgravity/gravscope@0.2.5/dist/gravscope.modern.iife.js).
 
 ## 新增诊断与导出接入（0.2.0）
 

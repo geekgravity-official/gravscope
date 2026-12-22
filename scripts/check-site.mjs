@@ -18,6 +18,8 @@ try {
     if (path.startsWith('./') && path !== './') assert.ok(existsSync('site-dist/' + path.slice(2).split(/[?#]/)[0]), path);
     if (path.startsWith('#')) assert.ok(document.getElementById(path.slice(1)), path);
   }
+  const sample = document.getElementById('import-code').textContent;
+  assert.ok(sample.includes('panel.show()') && !sample.includes('destroy('), page + ' must leave the panel open');
   const script = document.createElement('script');
   script.src = 'https://geekgravity-official.github.io/gravscope/app.js';
   Object.defineProperty(document, 'currentScript', { configurable: true, value: script });

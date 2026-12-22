@@ -6,6 +6,7 @@ on:
       - 'site/**'
       - 'public/brand/**'
       - 'scripts/build-site.mjs'
+      - 'scripts/check-quickstart.mjs'
       - 'scripts/localize-site.mjs'
       - 'scripts/site-en.json'
       - 'scripts/site-seo.mjs'

@@ -1,44 +1,14 @@
-<img src="https://raw.githubusercontent.com/geekgravity-official/gravscope/main/public/brand/gravscope.svg" alt="GravScope" width="64" height="64" />
+<img src="https://raw.githubusercontent.com/geekgravity-official/gravscope/main/public/brand/gravscope.svg" alt="" width="56" height="56" />
 
 # GravScope
 
-[Website & Playground](https://geekgravity-official.github.io/gravscope/index-en.html)
+Inspect logs, requests and errors inside a mobile page or WebView. Export an offline HTML or JSON report so a teammate can trace what happened before a failure.
 
-**Mobile web debugging, by GeekGravity.**
+[![npm](https://img.shields.io/npm/v/%40geekgravity%2Fgravscope)](https://www.npmjs.com/package/@geekgravity/gravscope) [![npm downloads per month](https://img.shields.io/npm/dm/%40geekgravity%2Fgravscope)](https://www.npmjs.com/package/@geekgravity/gravscope) [![CI](https://github.com/geekgravity-official/gravscope/actions/workflows/ci.yml/badge.svg)](https://github.com/geekgravity-official/gravscope/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[简体中文](README.zh-CN.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+**[Try it live](https://geekgravity-official.github.io/gravscope/index-en.html#playground)** · [Replay a JSON report](https://geekgravity-official.github.io/gravscope/index-en.html#report-viewer) · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-Inspect logs, requests, page elements and storage directly on a mobile web page. Export a diagnostic snapshot as a standalone HTML report or JSON to share a reproducible starting point with your team.
-
-GravScope is an independent implementation, not a fork or drop-in replacement of vConsole.
-
-## Preview
-
-English website and live console screenshots using v0.2.2. [Try the playground](https://geekgravity-official.github.io/gravscope/index-en.html).
-
-![GravScope website with quick-start links and a feature illustration](https://raw.githubusercontent.com/geekgravity-official/gravscope/main/docs/images/website-en-0.2.2.jpg)
-
-Mobile console · Chrome at a 393 × 852 CSS-pixel viewport (panel only; not an iOS device test)
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/geekgravity-official/gravscope/main/docs/images/console-mobile-en-0.2.2.jpg" alt="GravScope English console in a mobile-width browser viewport" width="360" />
-</p>
-
-## Status
-
-**0.2.4 is an early preview.** Automated checks cover core behavior and package entry points. Mobile browser/device validation and long-running performance testing remain open.
-
-## Features
-
-- Console capture, uncaught errors, level filters, search, repeat counts and expandable values.
-- Fetch, XMLHttpRequest, sendBeacon and resource diagnostics with request search.
-- DOM tree inspection, element picking and highlighting.
-- Cookie, localStorage and sessionStorage viewing and editing.
-- System information and custom fields.
-- Collapsible JavaScript command input and custom plugins.
-- Light, dark and system themes, Shadow DOM style isolation, resizable/full-screen panel.
-- Diagnostic exports with preview, time range selection and heuristic credential redaction.
-- No runtime package dependencies; separate modern and compatibility builds.
+> Early preview. Enable only in development or controlled tests. Review exported data before sharing.
 
 ## Quick start
 
@@ -52,17 +22,51 @@ npm install @geekgravity/gravscope
 import GravScope from '@geekgravity/gravscope/modern';
 
 const panel = new GravScope({ theme: 'auto' });
-console.log('Hello GravScope', { ready: true });
-
-// Remove the panel and release owned capture hooks.
-panel.destroy();
+console.log('Hello GravScope');
+panel.show();
 ```
+
+The panel stays open. Call `panel.destroy()` when debugging ends or your component unmounts to release the panel and its capture hooks.
 
 Use `@geekgravity/gravscope` for the ES5-syntax build with language polyfills. Neither build is a guarantee of support for a particular WebView: Shadow DOM, CSS variables and other browser APIs still matter. Test your target devices.
 
 For a script tag, build or unpack the package and serve `dist/gravscope.modern.iife.js` (or `dist/gravscope.iife.js`). Its global constructor is `GravScope`.
 
 Enable only in development or controlled testing environments. The command input executes JavaScript in the page context. Do not enable it by default for end users.
+
+For local HTML in a WebView, include `<meta charset="utf-8">` in the document head and save both the page and script as UTF-8.
+
+## Follow a request and inspect an error
+
+Run the network and log examples in the [playground](https://geekgravity-official.github.io/gravscope/index-en.html#playground). Choose **More → Export**, review the report and save JSON. The two examples use independent synthetic data.
+
+<img src="https://raw.githubusercontent.com/geekgravity-official/gravscope/main/docs/images/demo-en.gif" width="300" alt="Mobile viewport showing a request, a sample error, the export preview and a JSON download">
+
+[Website screenshot](https://raw.githubusercontent.com/geekgravity-official/gravscope/main/docs/images/website-en-0.2.5.jpg) · [Static console screenshot](https://raw.githubusercontent.com/geekgravity-official/gravscope/main/docs/images/console-en-0.2.5.jpg) · [WebView test notes](docs/mobile-validation.md)
+
+Captured from the 0.2.5 local build in Chromium 151. The console viewport is 393 × 852 CSS pixels.
+
+## Choosing a mobile debugger
+
+| Task | A starting point |
+| --- | --- |
+| Hand off a hard-to-reproduce incident for offline review | GravScope timeline, HTML reports and JSON replay |
+| Keep an existing integration built around vConsole plugins | [vConsole](https://github.com/Tencent/vConsole) and its panel and plugin APIs |
+| Inspect page resources on a phone with a desktop-style toolset | [Eruda](https://eruda.liriliri.io/) and its Elements, Resources and Sources panels |
+
+GravScope is independently implemented. Check initialization, plugin and export APIs before migrating.
+
+## Features
+
+- Console capture, uncaught errors, level filters, search, repeat counts and expandable values.
+- Fetch, XMLHttpRequest, sendBeacon and resource diagnostics with request search.
+- DOM tree inspection, element picking and highlighting.
+- Cookie, localStorage and sessionStorage viewing and editing.
+- System information and custom fields.
+- Collapsible JavaScript command input and custom plugins.
+- Light, dark and system themes, Shadow DOM style isolation, resizable/full-screen panel.
+- Diagnostic exports with preview, time range selection and heuristic credential redaction.
+- No runtime package dependencies; separate modern and compatibility builds.
 
 ## Configuration and API
 
@@ -495,7 +499,7 @@ npm run check:package
 
 Open the local URL printed by Vite. Add `?shot` to populate sample data. This sample deliberately triggers an error and a failed resource request.
 
-`npm pack` produces a tarball that can be installed with `npm install /path/to/geekgravity-gravscope-0.2.4.tgz` for local evaluation.
+`npm pack` produces a tarball that can be installed with `npm install /path/to/geekgravity-gravscope-0.2.5.tgz` for local evaluation.
 
 ## License
 
@@ -506,11 +510,11 @@ Open the local URL printed by Vite. Add `?shot` to populate sample data. This sa
 jsDelivr (pinned version / 固定版本):
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@geekgravity/gravscope@0.2.4/dist/gravscope.modern.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@geekgravity/gravscope@0.2.5/dist/gravscope.modern.iife.js"></script>
 <script>const panel = new GravScope();</script>
 ```
 
-[UNPKG fallback / 备用地址](https://unpkg.com/@geekgravity/gravscope@0.2.4/dist/gravscope.modern.iife.js).
+[UNPKG fallback / 备用地址](https://unpkg.com/@geekgravity/gravscope@0.2.5/dist/gravscope.modern.iife.js).
 
 ## Extended diagnostics and export integration (0.2.0)
 

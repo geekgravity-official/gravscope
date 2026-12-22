@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.5 — 2026-12-22
+
+- Keep the mobile console open when copying the quick start from either README or the website. Show cleanup separately.
+- Refresh bilingual walkthroughs, screenshots, package keywords and contribution guidance. Check the examples and published versions automatically.
+- No runtime API changes.
+
 ## 0.2.4 — 2026-12-16
 
 - Keep the panel out of layout until first opened. Finish hiding it immediately when page focus or keyboard changes interrupt closing.

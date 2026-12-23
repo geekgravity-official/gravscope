@@ -116,7 +116,7 @@ const gc = new GravScope({
 | `preserveLogs` | `boolean` | `false` | 0.2.0：刷新后保留脱敏日志；省略时沿用会话开关，详见下文。 |
 | `maxLogNumber` | `number` | `1000` | 保留的日志记录数上限，超出后淘汰最早记录；不是字节大小限制。 |
 | `maxNetworkNumber` | `number` | `200` | 保留的网络请求记录数上限，超出后淘汰最早记录。 |
-| `entryButton` | `boolean` | `true` | 是否显示悬浮入口。false 时仍可通过实例的 show() 或 showTab() 打开。 |
+| `entryButton` | `boolean` | `true` | 为 false 且面板关闭时，页面中不挂载 `gravscope-root`，后台采集继续。调用 `show()`、`showTab()` 或恢复入口时重新挂载。 |
 | `exportEnabled` | `boolean` | `true` | 是否显示日志工具栏的导出入口。false 同时隐藏报告预览内的复制与下载入口；getReport() 仍可调用，日志自身的复制工具不受影响。 |
 | `target` | `HTMLElement / string / null` | `null → document.body` | 挂载节点或 CSS 选择器。挂载时选择器必须匹配 HTMLElement，否则报错；省略或传 null 使用 body。 |
 | `networkIgnore` | `string[]` | `[]` | 0.2.0：按 URL 子串排除后续请求和新实时连接，区分大小写；支持 setOption 替换。 |
@@ -536,11 +536,11 @@ ES5 包的语法是 `var` 和 `function`，并带上 `Promise`、`Map`、`Object
 jsDelivr (pinned version / 固定版本):
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@geekgravity/gravscope@0.2.5/dist/gravscope.modern.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@geekgravity/gravscope@0.2.6/dist/gravscope.modern.iife.js"></script>
 <script>const panel = new GravScope();</script>
 ```
 
-[UNPKG fallback / 备用地址](https://unpkg.com/@geekgravity/gravscope@0.2.5/dist/gravscope.modern.iife.js).
+[UNPKG fallback / 备用地址](https://unpkg.com/@geekgravity/gravscope@0.2.6/dist/gravscope.modern.iife.js).
 
 ## 新增诊断与导出接入（0.2.0）
 

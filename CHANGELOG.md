@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6 — 2026-12-23
+
+- Detach gravscope-root while the panel is closed and the floating entry is disabled. Capture continues while detached. Opening the panel or restoring the entry reuses the same UI and records.
+
 ## 0.2.5 — 2026-12-22
 
 - Keep the mobile console open when copying the quick start from either README or the website. Show cleanup separately.

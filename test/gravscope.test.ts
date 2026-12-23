@@ -29,11 +29,41 @@ function clickNet(marker: string): void {
 }
 
 describe('GravScope', () => {
+  it('keeps the fixed overlay out of layout until the panel or launcher is needed', () => {
+    const viewport = Object.assign(new EventTarget(), { height: window.innerHeight, offsetTop: 0 });
+    vi.stubGlobal('visualViewport', viewport);
+    try {
+      const onReady = vi.fn();
+      const gc = new GravScope({ entryButton: false, onReady });
+      expect(onReady).toHaveBeenCalledTimes(1);
+      expect(document.querySelector('gravscope-root')).toBeNull();
+      viewport.height -= 280;
+      viewport.dispatchEvent(new Event('resize'));
+      expect(document.querySelector('gravscope-root')).toBeNull();
+      gc.show();
+      const host = root();
+      const panel = shadow().querySelector<HTMLElement>('.gc-panel')!;
+      expect(panel.style.bottom).toBe('280px');
+      viewport.height += 280;
+      viewport.dispatchEvent(new Event('resize'));
+      gc.hide();
+      expect(host.parentNode).toBeNull();
+      gc.setOption('entryButton', true);
+      expect(root()).toBe(host);
+      expect(panel.hidden).toBe(true);
+      gc.setOption('entryButton', false);
+      expect(host.parentNode).toBeNull();
+      expect(onReady).toHaveBeenCalledTimes(1);
+    } finally {
+      GravScope.current?.destroy();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('toggles the entry button at runtime without stopping capture or changing panel state', () => {
     const panel = new GravScope({ entryButton: false, defaultPlugins: [] });
-    const button = shadow().querySelector<HTMLButtonElement>('.gc-switch')!;
-    expect(button.hidden).toBe(true);
     panel.setOption('entryButton', true);
+    const button = shadow().querySelector<HTMLButtonElement>('.gc-switch')!;
     expect(button.hidden).toBe(false);
     panel.setOption('entryButton', false);
     expect(button.hidden).toBe(true);
@@ -388,10 +418,15 @@ describe('GravScope', () => {
         status: 202,
         headers: { 'content-type': 'application/json' },
       })) as typeof window.fetch;
-    const gc = new GravScope({ lang: 'en', defaultPlugins: ['network'] });
+    const gc = new GravScope({ lang: 'en', entryButton: false, defaultPlugins: ['network'] });
     const wrapped = window.fetch;
+    gc.show();
+    gc.hide();
     await fetch('/api/gravscope-fetch-marker', { method: 'POST', body: '{"a":1}' });
     await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(document.querySelector('gravscope-root')).toBeNull();
+    expect(JSON.stringify(gc.getReport().network)).toContain('gravscope-fetch-marker');
+    gc.showTab('network');
     const text = shadow().textContent ?? '';
     expect(text).toContain('POST');
     expect(text).toContain('gravscope-fetch-marker');

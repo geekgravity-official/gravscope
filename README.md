@@ -101,7 +101,7 @@ All initialization options are optional. `new GravScope()` uses the defaults bel
 | `preserveLogs` | `boolean` | `false` | Since 0.2.0: retain sanitized logs across reloads; omission reuses the session toggle. See below. |
 | `maxLogNumber` | `number` | `1000` | Maximum retained log records; oldest records are evicted. This is a record count, not a byte limit. |
 | `maxNetworkNumber` | `number` | `200` | Maximum retained network records; oldest records are evicted. |
-| `entryButton` | `boolean` | `true` | Shows the floating entry button. With false, open the panel through show() or showTab(). |
+| `entryButton` | `boolean` | `true` | When false and the panel is closed, `gravscope-root` stays out of the DOM while capture continues. Calling `show()`, `showTab()` or enabling the entry mounts it again. |
 | `exportEnabled` | `boolean` | `true` | Shows the log toolbar export entry. false hides access to the report preview, copy and download controls; getReport() and the separate log-copy tool remain available. |
 | `target` | `HTMLElement / string / null` | `null → document.body` | Mount element or CSS selector. At mount time the selector must match an HTMLElement or an error is thrown. Omit or pass null to use body. |
 | `networkIgnore` | `string[]` | `[]` | Since 0.2.0: case-sensitive URL substrings excluding future requests/new realtime connections; runtime replacement supported. |
@@ -499,7 +499,7 @@ npm run check:package
 
 Open the local URL printed by Vite. Add `?shot` to populate sample data. This sample deliberately triggers an error and a failed resource request.
 
-`npm pack` produces a tarball that can be installed with `npm install /path/to/geekgravity-gravscope-0.2.5.tgz` for local evaluation.
+`npm pack` produces a tarball that can be installed with `npm install /path/to/geekgravity-gravscope-0.2.6.tgz` for local evaluation.
 
 ## License
 
@@ -510,11 +510,11 @@ Open the local URL printed by Vite. Add `?shot` to populate sample data. This sa
 jsDelivr (pinned version / 固定版本):
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@geekgravity/gravscope@0.2.5/dist/gravscope.modern.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@geekgravity/gravscope@0.2.6/dist/gravscope.modern.iife.js"></script>
 <script>const panel = new GravScope();</script>
 ```
 
-[UNPKG fallback / 备用地址](https://unpkg.com/@geekgravity/gravscope@0.2.5/dist/gravscope.modern.iife.js).
+[UNPKG fallback / 备用地址](https://unpkg.com/@geekgravity/gravscope@0.2.6/dist/gravscope.modern.iife.js).
 
 ## Extended diagnostics and export integration (0.2.0)
 

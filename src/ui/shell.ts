@@ -58,6 +58,7 @@ export class Shell {
   private maskTimer = 0;
   private closeTimer = 0;
   private readyListener: (() => void) | null = null;
+  private mountReady = false;
   private readonly options: ShellOptions;
   private entryButton: boolean;
   private readonly target: HTMLElement | string | null;
@@ -126,7 +127,6 @@ export class Shell {
     this.app.append(this.mask, this.panel, this.button, this.highlightLayer);
     this.root.append(style, this.app);
     this.applyTheme(options.theme);
-    this.pinHost();
     this.bind(handle, close);
   }
 
@@ -134,8 +134,8 @@ export class Shell {
     const attach = () => {
       this.readyListener = null;
       if (this.destroyed) return;
-      this.resolveTarget().append(this.host);
-      this.pinHost();
+      this.mountReady = true;
+      this.syncHostVisibility();
       onReady();
     };
     if (document.body || this.target instanceof HTMLElement) {
@@ -172,19 +172,19 @@ export class Shell {
 
   show(): void {
     window.clearTimeout(this.closeTimer);
+    this.opened = true;
+    this.syncHostVisibility();
     if (this.panel.hidden) {
       this.panel.hidden = false;
       // Establish the starting transform before opening from display:none.
       void this.panel.offsetHeight;
     }
-    this.opened = true;
     this.panel.classList.add('open');
     if (!this.passthrough) this.mask.classList.add('open');
     this.button.hidden = true;
     this.button.setAttribute('aria-expanded', 'true');
     this.holdMask();
     if (this.activeId) this.plugins.get(this.activeId)?.emit('show');
-    this.placeAboveKeyboard();
   }
 
   setPagePassthrough(enabled: boolean): void {
@@ -201,12 +201,12 @@ export class Shell {
     window.clearTimeout(this.maskTimer);
     this.panel.classList.remove('open');
     window.clearTimeout(this.closeTimer);
-    if (this.keyboardInset || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (!this.entryButton || this.keyboardInset || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       this.finishClose();
     } else if (!this.panel.hidden) {
       this.closeTimer = window.setTimeout(this.finishClose, 320);
     }
-    this.placeAboveKeyboard();
+    this.syncHostVisibility();
     this.mask.classList.remove('open', 'gc-ready');
     this.button.hidden = !this.entryButton;
     this.button.setAttribute('aria-expanded', 'false');
@@ -217,6 +217,22 @@ export class Shell {
   setEntryButton(visible: boolean): void {
     this.entryButton = visible;
     this.button.hidden = this.opened || !visible;
+    this.syncHostVisibility();
+  }
+
+  private syncHostVisibility(): void {
+    if (!this.mountReady || this.destroyed) return;
+    // Keep the shadow tree and capture hooks alive while detached.
+    if (!this.opened && !this.entryButton) {
+      this.host.remove();
+      this.finishClose();
+      this.hostHeight = 0;
+      this.keyboardInset = 0;
+      this.clearKeyboardStyles();
+      return;
+    }
+    if (!this.host.parentNode) this.resolveTarget().append(this.host);
+    this.placeAboveKeyboard();
   }
 
   setBadge(count: number): void {
@@ -528,7 +544,14 @@ export class Shell {
     this.host.style.bottom = 'auto';
   };
 
+  private clearKeyboardStyles(): void {
+    if (this.panel.style.bottom) this.panel.style.bottom = '';
+    if (this.panel.style.maxHeight) this.panel.style.maxHeight = '';
+    if (this.panel.style.minHeight) this.panel.style.minHeight = '';
+  }
+
   private placeAboveKeyboard = (): void => {
+    if (!this.opened && !this.entryButton) return;
     this.pinHost();
     const viewport = window.visualViewport;
     const raw = viewport ? keyboardOverlap(window.innerHeight, viewport.height, viewport.offsetTop) : 0;
@@ -536,9 +559,7 @@ export class Shell {
     this.keyboardInset = inset;
     if (inset && !this.opened) this.finishClose();
     if (!this.opened || !inset || !viewport) {
-      if (this.panel.style.bottom) this.panel.style.bottom = '';
-      if (this.panel.style.maxHeight) this.panel.style.maxHeight = '';
-      if (this.panel.style.minHeight) this.panel.style.minHeight = '';
+      this.clearKeyboardStyles();
     } else {
       const available = Math.max(160, Math.round(viewport.height - 8));
       this.panel.style.bottom = `${inset}px`;

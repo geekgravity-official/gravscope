@@ -2,8 +2,8 @@ import { buildSiteSeo } from './site-seo.mjs';
 import { localizeSite } from './localize-site.mjs';
 import { mkdir, rm, cp, writeFile, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-const url = 'https://cdn.jsdelivr.net/npm/@geekgravity/gravscope@0.2.5/dist/gravscope.modern.iife.js';
-const expected = "aecd7fc29dffb181b5005da97506376d6ab53ec503602fe43a676b6dd08d4b5e";
+const url = 'https://cdn.jsdelivr.net/npm/@geekgravity/gravscope@0.2.6/dist/gravscope.modern.iife.js';
+const expected = "b5731aa0fcd60e5aaeda4d177019d6d37a4e29903a56d4cac52c18777445989d";
 const local = process.argv.includes('--local-bundle');
 async function publishedBundle() {
   const response = await fetch(url, { signal: AbortSignal.timeout(30000) });

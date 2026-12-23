@@ -6,9 +6,18 @@ const url = 'https://cdn.jsdelivr.net/npm/@geekgravity/gravscope@0.2.6/dist/grav
 const expected = "b5731aa0fcd60e5aaeda4d177019d6d37a4e29903a56d4cac52c18777445989d";
 const local = process.argv.includes('--local-bundle');
 async function publishedBundle() {
-  const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
-  if (!response.ok) throw new Error(`Published bundle download failed: ${response.status}`);
-  return Buffer.from(await response.arrayBuffer());
+  const { version } = JSON.parse(await readFile('package.json', 'utf8'));
+  const release = `https://github.com/geekgravity-official/gravscope/releases/download/v${version}/gravscope.modern.iife.js`;
+  for (const source of [url, release]) {
+    try {
+      const response = await fetch(source, { signal: AbortSignal.timeout(30000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return Buffer.from(await response.arrayBuffer());
+    } catch (error) {
+      if (source === release) throw error;
+      console.warn('CDN unavailable, trying GitHub Release:', error.message);
+    }
+  }
 }
 const bytes = local ? await readFile('dist/gravscope.modern.iife.js') : await publishedBundle();
 if (createHash('sha256').update(bytes).digest('hex') !== expected) throw new Error('Published bundle checksum mismatch');
@@ -33,4 +42,4 @@ for (const file of ['index.html', 'index-en.html']) {
   await writeFile(`site-dist/${file}`, page);
 }
 await writeFile('site-dist/.nojekyll', '');
-console.log('Site built with verified bundle:', local ? 'local candidate' : url);
+console.log('Site built with verified bundle:', local ? 'local candidate' : expected);
